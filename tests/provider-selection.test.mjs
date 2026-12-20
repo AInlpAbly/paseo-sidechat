@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { sideSource, findModel } from "../shared/provider-selection.ts";
-import { defaultPermissionMode } from "../shared/permission-mode.ts";
+import { resolvePermissionMode } from "../shared/permission-mode.ts";
 import { modelConfig } from "../shared/model-config.ts";
 
 const original = {
@@ -43,8 +43,7 @@ test("an untouched draft can inherit during catalog downtime", async () => {
 test("different providers with the same model do not share options, effort or permissions", async () => {
   const { source, model } = await sideSource(catalog, original, "two", "common");
   assert.deepEqual(await modelConfig({ providers: catalog }, source, model), { provider: "two/common" });
-  assert.equal(defaultPermissionMode("work", source.currentModeId, []), undefined);
-  assert.equal(defaultPermissionMode("advice", source.currentModeId, [{ id: "plan" }]), "plan");
+  assert.equal(await resolvePermissionMode(catalog, source), undefined);
 });
 
 test("choose the target default and preserve model IDs with slashes", async () => {

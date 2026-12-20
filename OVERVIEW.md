@@ -11,7 +11,7 @@ Side conversations for Paseo agent sessions. While an agent is working, ask para
 A question is handled entirely by the plugin's daemon-side code:
 
 1. It reads the recent user and assistant messages from the agent's timeline as context.
-2. It creates a temporary agent in the same workspace (labelled `btw: side-question`, optionally attached to the main session as a parent) and asks it the question together with that context. Ask prefers plan or read-only access. Execute inherits permissions when using the main session’s provider.
+2. It creates a temporary agent in the same workspace (labelled `btw: side-question`, optionally attached to the main session as a parent) and asks it the question together with that context. Ask and Execute copy the main session’s permission mode once at creation unless you select a different mode. Switching providers uses the new provider’s default permissions.
 3. The panel polls for the answer and renders it as streaming markdown.
 
 Follow-up questions continue the same temporary agent, so each thread keeps its own Q&A history. Threads persist to disk and survive plugin and daemon reloads; threads can also attach to the main session and archive with it (plugin setting, on by default). Idle auto-archiving is optional and off by default.

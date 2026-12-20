@@ -513,7 +513,6 @@ export function BtwPanel({ theme, layout, params, navigation, tab }: PluginAgent
               key={lane?.id ?? agentId + askMode}
               theme={theme}
               agentId={agentId}
-              lane={lane?.mode ?? askMode}
               thread={lane}
               draft={draft}
               setDraft={next => setDrafts(prev => ({ ...prev, [askMode]: next }))}

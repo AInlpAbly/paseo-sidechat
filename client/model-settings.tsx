@@ -2,9 +2,8 @@ import { useAgent, useComposers, useTranslation, type PluginAgentPanelProps } fr
 import { Icon, Modal, ProviderIcon, SettingsCard } from "@getpaseo/plugin/client/ui";
 import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import type { BtwMode, DraftSettings } from "../shared/contracts";
+import type { DraftSettings } from "../shared/contracts";
 import { validOptions } from "../shared/model-config";
-import { defaultPermissionMode } from "../shared/permission-mode";
 import { findModel } from "../shared/provider-selection";
 import { messages } from "./messages";
 import { ModelPicker } from "./model-picker";
@@ -15,7 +14,6 @@ export type Draft = { model?: string; settings?: DraftSettings };
 interface Props {
   theme: PluginAgentPanelProps["theme"];
   agentId: string;
-  lane: BtwMode;
   thread?: { id: string; provider?: string; model: string | null };
   busy: boolean;
   saving: boolean;
@@ -24,7 +22,7 @@ interface Props {
   setDraft: (draft: Draft) => void;
 }
 
-export function ModelSettings({ theme, agentId, thread, lane, busy, saving, setSaving, draft, setDraft }: Props) {
+export function ModelSettings({ theme, agentId, thread, busy, saving, setSaving, draft, setDraft }: Props) {
   const { t } = useTranslation(messages);
   const id = thread?.id ?? agentId;
   const [composer] = useComposers({ agentId: id });
@@ -51,15 +49,13 @@ export function ModelSettings({ theme, agentId, thread, lane, busy, saving, setS
     (model === currentModel ? selected : undefined) ?? target?.defaultThinkingOptionId;
   const thinkingLabel = efforts.find(o => o.value === thinking)?.label ?? thinking;
   const currentMode = switched ? undefined : composer?.agent.mode ?? agent?.currentModeId ?? undefined;
-  const mode = settings?.modeId ?? (thread ? currentMode : defaultPermissionMode(lane, currentMode, entry?.modes ?? []));
+  const modeId = settings?.modeId ?? currentMode;
   const options = { ...(!switched && composer?.agent.options), ...settings?.options };
   const details = useProviderDetails(open || width >= 350 || !!settings?.options, thread?.id, provider, agent?.cwd, model,
-    mode, thinking, options, !thread && (switched || model !== currentModel));
+    modeId, thinking, options, !thread && (switched || model !== currentModel));
   const modes = details?.modes ?? entry?.modes ?? [];
-  const initialMode = thread ? currentMode : defaultPermissionMode(lane, currentMode, modes);
-  const modeId = settings?.modeId ?? initialMode;
   // When the provider decides at launch, indicate that explicitly instead of guessing a preset.
-  const providerDefault = !thread && !initialMode && modes.length > 0;
+  const providerDefault = !thread && !currentMode && modes.length > 0;
   const modeChoices = providerDefault ? [{ id: "", label: t("panel.providerDefault"), icon: "Settings2" }, ...modes] : modes;
   const controls = details?.controls ?? [];
   const values = validOptions(controls, { ...details?.options, ...options });
@@ -171,9 +167,9 @@ export function ModelSettings({ theme, agentId, thread, lane, busy, saving, setS
           <ProviderControls {...fields} />
           <View style={{ gap: 5 }}>
             {unattended(permission) && <Text style={{ ...muted, color: colors.statusWarning }}>{t("panel.unattended")}</Text>}
-            {!thread && !settings?.modeId && initialMode && !!modes.length &&
-              <Text style={muted}>{lane === "work" ? t("panel.inheritPermissions") : t("panel.askPermissions")}</Text>}
-            {!thread && settings?.modeId && !providerDefault && <Pressable accessibilityRole="button" disabled={locked}
+            {!thread && !settings?.modeId && currentMode &&
+              <Text style={muted}>{t("panel.inheritPermissions")}</Text>}
+            {!thread && settings?.modeId && currentMode && <Pressable accessibilityRole="button" disabled={locked}
               onPress={() => update({ modeId: undefined })} hitSlop={4}>
               <Text style={{ ...muted, color: colors.accent }}>{t("panel.resetPermissions")}</Text>
             </Pressable>}

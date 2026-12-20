@@ -160,7 +160,7 @@ async function runQuestion(entry: QuestionEntry, paseo: PaseoApi, locale?: strin
       if (!main.workspaceId) throw new Error("SIDECHAT_NO_WORKSPACE");
       const { source, model } = await sideSource(paseo.providers, main, settings?.provider, entry.requestedModel);
       entry.model = model || null;
-      const modeId = await resolvePermissionMode(paseo.providers, source, entry.mode, settings?.modeId);
+      const modeId = await resolvePermissionMode(paseo.providers, source, settings?.modeId);
       const config = await modelConfig(paseo, source, model, { ...settings, modeId });
       await startThread(paseo, main.workspaceId, source.provider, model, modeId, config, entry, locale);
     }
