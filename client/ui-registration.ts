@@ -1,4 +1,5 @@
 import type { PluginClientContext } from "@getpaseo/plugin/client";
+import { modelConfig } from "../shared/model-config";
 import { btwAsk } from "../shared/contracts";
 import { messages } from "./messages";
 import { BtwPanel } from "./panel";
@@ -77,9 +78,7 @@ export function registerUi(context: PluginClientContext): () => void {
           }
         }
         await paseo.workspaces.ref(agent.workspaceId).agents.create({
-          config: {
-            provider: agent.model ? `${agent.provider}/${agent.model}` : agent.provider,
-          },
+          config: await modelConfig(paseo, (await paseo.agents.ref(agent.id).refresh())?.agent ?? agent),
           title: `Fork · ${agent.title ?? agent.id}`,
           prompt: args.trim() || undefined,
           attachments: [

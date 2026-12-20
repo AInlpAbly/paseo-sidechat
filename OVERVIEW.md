@@ -24,9 +24,9 @@ The main agent never receives a message, and nothing is appended to its timeline
 
 - Reply lock: press Reply on an answer to aim follow-ups at that exact thread; the header chip shows the target and ✕ releases it.
 - Archive: retires the current thread's agent and removes its Q&A from the panel. Other threads are untouched.
-- Model picker with text search; defaults to the model the session currently uses. Switching models starts a new thread on the next question.
+- New chats copy the session model, reasoning effort and provider options once. Select the model below the input to search models and adjust supported settings independently between turns.
 - Live strip above the input shows the running question's streaming answer.
-- The reply lock, model pick and ask/work mode survive app reloads with the tab.
+- The tab preserves the reply lock and ask/work mode. Each existing agent keeps its own settings.
 - Interface text follows the app language (English or Simplified Chinese) and updates live when the language changes. Answers use Paseo's native Markdown renderer by default, with an optional custom renderer in the plugin settings for `==highlight==` syntax and custom heading, bold, and highlight colors.
 
 ## Settings
@@ -38,7 +38,7 @@ The main agent never receives a message, and nothing is appended to its timeline
 
 ## Requirements
 
-- Paseo 0.14.0 or later on the daemon.
+- Paseo 0.22.1 or later on the daemon.
 - Any provider configured in Paseo. The plugin needs no API keys or accounts; it reuses the daemon's provider setup.
 
 ## Known limits

@@ -9,7 +9,7 @@ Paseo plugin: `/btw <question>` — ask a side question from the context of the 
 - In any agent composer, type `/btw <question>`. The panel opens and the answer streams in as markdown.
 - Or open the btw panel from the Command Center (Ctrl+K) and ask from the input box at the bottom.
 - The panel header shows the agent session it belongs to; press it to jump to that agent.
-- The model picker lists the session provider's models; the default follows the main session.
+- New chats copy model settings once. Use the model picker below the panel input to adjust the side chat independently.
 - Press Reply on any answer to lock follow-ups into that thread; the header shows the lock, and ✕ releases it.
 - Clear wipes the panel's question history.
 

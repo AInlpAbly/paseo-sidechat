@@ -16,7 +16,6 @@
     "targetReply": "Replying: {{question}}",
     "targetContinue": "Continuing: {{question}}",
     "targetNew": "New thread on next ask",
-    "targetNewModel": "New thread · model changed",
     "targetResetA11y": "Back to automatic thread selection",
     "clear": "Archive",
     "clearA11y": "Archive the current side thread and clear its Q&A",
@@ -30,11 +29,22 @@
     "sendA11y": "Send side question",
     "inputPlaceholder": "Ask something on the side…",
     "modelLabel": "Model: ",
-    "followMain": "Follow session{{detail}}",
     "sessionDefault": "session default",
     "modelSearchPlaceholder": "Search models…",
     "modelNoResults": "No matching models",
-    "modelDismissA11y": "Dismiss model list"
+    "modelSettings": "Model settings",
+    "effort": "Reasoning effort",
+    "speed": "Speed",
+    "plan": "Plan mode",
+    "on": "On",
+    "off": "Off",
+    "reset": "Reset to session settings",
+    "draftHint": "Copies the session settings once when this chat starts.",
+    "liveHint": "Changes apply only to this side chat.",
+    "busyHint": "Settings unlock after this turn.",
+    "unavailable": "Model settings unavailable",
+    "done": "Done",
+    "refill": "Restore prompt"
   },
   "commands": {
     "btwDescription": "Side question answered from the current session's context; nothing is sent to the agent",
@@ -56,7 +66,9 @@
     "permissionWork": "The side thread is waiting for permission approval. Handle its permission request in Paseo, then ask again",
     "permissionAdvice": "The side thread was asked for permission (it should use no tools); giving up",
     "timeout": "The answer timed out",
-    "abnormalEnd": "The side thread ended unexpectedly ({{detail}})"
+    "abnormalEnd": "The side thread ended unexpectedly ({{detail}})",
+    "invalidOption": "The model no longer supports this setting. Choose another value.",
+    "routing": "Codex could not reach the workspace route. Try again later (workspace routing discovery failed)."
   },
   "settings": {
     "appearanceSection": "Answer appearance",
