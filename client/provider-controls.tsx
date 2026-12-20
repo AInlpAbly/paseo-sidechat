@@ -79,6 +79,7 @@ function ChoiceField({ theme, title, value, options, disabled, onPick }: Choices
   const scroll = useRef<NativeScrollView>(null);
   const [width, setWidth] = useState(0);
   const [center, setCenter] = useState(0);
+  const compact = options.length > 5;
   useEffect(() => {
     if (width) scroll.current?.scrollTo({ x: Math.max(0, center - width / 2), animated: false });
   }, [width, center]);
@@ -97,9 +98,9 @@ function ChoiceField({ theme, title, value, options, disabled, onPick }: Choices
         return <Pressable key={option.value + checked} disabled={disabled} accessibilityRole="radio"
           onLayout={checked ? e => setCenter(e.nativeEvent.layout.x + e.nativeEvent.layout.width / 2) : undefined}
           accessibilityState={{ checked, disabled }} onPress={() => onPick(option.value)}
-          style={{ flexGrow: 1, borderRadius: 8, alignItems: "center", paddingVertical: 8, paddingHorizontal: 10,
+          style={{ flexGrow: 1, borderRadius: 8, alignItems: "center", paddingVertical: 8, paddingHorizontal: compact ? 4 : 10,
             backgroundColor: checked ? colors.surface2 : undefined }}>
-          <Text style={{ color: checked ? colors.foreground : colors.foregroundMuted, fontSize: 13 }}>
+          <Text style={{ color: checked ? colors.foreground : colors.foregroundMuted, fontSize: compact ? 12 : 13 }}>
             {option.label}
           </Text>
         </Pressable>;

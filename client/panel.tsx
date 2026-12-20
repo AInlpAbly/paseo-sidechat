@@ -44,6 +44,7 @@ export function BtwPanel({ theme, layout, params, navigation, tab }: PluginAgent
 
   const [questions, setQuestions] = useState<BtwQuestion[]>([]);
   const [input, setInput] = useState("");
+  const [focused, setFocused] = useState(false);
   const [askError, setAskError] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<Partial<Record<BtwMode, Draft>>>({});
   const [ready, setReady] = useState(false);
@@ -171,6 +172,7 @@ export function BtwPanel({ theme, layout, params, navigation, tab }: PluginAgent
         gap: 6,
       },
       input: {
+        outlineWidth: 0,
         minHeight: 38,
         maxHeight: 110,
         color: theme.colors.foreground,
@@ -465,9 +467,11 @@ export function BtwPanel({ theme, layout, params, navigation, tab }: PluginAgent
             <Text style={styles.clearButtonText}>{t("panel.clear")}</Text>
           </Pressable>
         </View>
-        <View style={styles.inputRow}>
+        <View style={[styles.inputRow, focused && { borderColor: theme.colors.foregroundMuted }]}>
           <TextInput
             style={styles.input}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
             value={input}
             onChangeText={setInput}
             placeholder={t("panel.inputPlaceholder")}
