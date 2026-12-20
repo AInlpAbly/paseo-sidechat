@@ -6,10 +6,11 @@ type Controls = Array<
 >;
 interface Providers {
   listModels(provider: string, input: { cwd: string }): Promise<{
-    models?: Array<{ id: string; aliases?: string[]; thinkingOptions?: Array<{ id: string }>; defaultThinkingOptionId?: string }>;
+    models?: Array<{ id: string; aliases?: string[]; isSelectable?: boolean; thinkingOptions?: Array<{ id: string }>; defaultThinkingOptionId?: string }>;
     error?: string | null;
   }>;
-  listControls(input: { provider: string; cwd: string; thinkingOptionId?: string }): Promise<{
+  listControls(input: { provider: string; cwd: string; modeId?: string; thinkingOptionId?: string;
+    providerOptions?: Record<string, unknown> }): Promise<{
     controls?: Controls;
     error?: string | null;
   }>;
@@ -48,17 +49,27 @@ export async function modelConfig(
   let thinkingOptionId = draft.thinkingOptionId ?? main.thinkingOptionId ??
     main.effectiveThinkingOptionId ?? main.runtimeInfo?.thinkingOptionId ?? undefined;
   let controls = main.controls ?? [];
-  const inherited = main.options ?? {};
+  const inherited = { ...main.options };
+  // Raw Codex overrides would take precedence over the selected permission preset.
+  if (main.provider === "codex") {
+    delete inherited.approval_policy;
+    delete inherited.sandbox_mode;
+    delete inherited.sandbox_workspace_write;
+  }
   if (changed || draft.thinkingOptionId) {
     const catalog = await providers.listModels(main.provider, { cwd: main.cwd });
-    const target = catalog.models?.find(m => m.id === model || m.aliases?.includes(model));
+    const target = catalog.models?.find(m => m.isSelectable !== false && (m.id === model || m.aliases?.includes(model)));
+    if (changed && !target) throw new Error(catalog.error || "SIDECHAT_INVALID_OPTION");
     if (!target?.thinkingOptions?.some(o => o.id === thinkingOptionId)) {
       if (draft.thinkingOptionId) throw new Error(catalog.error || "SIDECHAT_INVALID_OPTION");
       thinkingOptionId = target?.defaultThinkingOptionId;
     }
   }
   if (changed || draft.options) {
-    const result = await providers.listControls({ provider, cwd: main.cwd, thinkingOptionId });
+    const result = await providers.listControls({
+      provider, cwd: main.cwd, modeId: draft.modeId, thinkingOptionId,
+      providerOptions: { ...(!changed && inherited), ...draft.options },
+    });
     if (result.error && draft.options) throw new Error(result.error);
     controls = result.controls ?? (changed ? [] : controls);
   }

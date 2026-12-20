@@ -1,5 +1,6 @@
 import type { PluginClientContext } from "@getpaseo/plugin/client";
 import { modelConfig } from "../shared/model-config";
+import { sideSource } from "../shared/provider-selection";
 import { btwAsk } from "../shared/contracts";
 import { messages } from "./messages";
 import { BtwPanel } from "./panel";
@@ -65,6 +66,8 @@ export function registerUi(context: PluginClientContext): () => void {
       argumentHint: "[first prompt]",
       context: "agent",
       async onSubmit({ args, agent, paseo }) {
+        const main = (await paseo.agents.ref(agent.id).refresh())?.agent ?? agent;
+        const { source, model } = await sideSource(paseo.providers, main);
         const page = await paseo.agents
           .ref(agent.id)
           .timeline.refetch({ direction: "tail", limit: 200, projection: "canonical" });
@@ -78,7 +81,7 @@ export function registerUi(context: PluginClientContext): () => void {
           }
         }
         await paseo.workspaces.ref(agent.workspaceId).agents.create({
-          config: await modelConfig(paseo, (await paseo.agents.ref(agent.id).refresh())?.agent ?? agent),
+          config: await modelConfig(paseo, source, model),
           title: `Fork · ${agent.title ?? agent.id}`,
           prompt: args.trim() || undefined,
           attachments: [

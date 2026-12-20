@@ -7,6 +7,10 @@ export const btwModeSchema = z.enum(["advice", "work"]);
 export type BtwMode = z.infer<typeof btwModeSchema>;
 
 const draftSettings = z.object({
+  /** Only a new side agent can choose a different provider. Model IDs may themselves contain slashes. */
+  provider: z.string().trim().min(1).max(200).refine(id => !id.includes("/")).optional(),
+  /** The provider's permission preset, separate from the Ask/Execute lane. */
+  modeId: z.string().trim().min(1).max(200).optional(),
   thinkingOptionId: z.string().min(1).max(200).optional(),
   options: z.record(z.string(), z.union([z.boolean(), z.string()])).optional(),
 });
@@ -51,6 +55,7 @@ export const btwStatus = defineRpc({
       z.object({
         id: z.string(),
         mode: btwModeSchema,
+        provider: z.string().optional(),
         model: z.string().nullable(),
         firstQuestion: z.string(),
       }),

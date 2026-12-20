@@ -11,7 +11,7 @@ Side conversations for Paseo agent sessions. While an agent is working, ask para
 A question is handled entirely by the plugin's daemon-side code:
 
 1. It reads the recent user and assistant messages from the agent's timeline as context.
-2. It creates a temporary agent in the same workspace (labelled `btw: side-question`, optionally attached to the main session as a parent) and asks it the question together with that context. Advice threads run in a plan or read-only mode when the provider offers one; work threads follow the session's mode.
+2. It creates a temporary agent in the same workspace (labelled `btw: side-question`, optionally attached to the main session as a parent) and asks it the question together with that context. Ask prefers plan or read-only access. Execute inherits permissions when using the main session’s provider.
 3. The panel polls for the answer and renders it as streaming markdown.
 
 Follow-up questions continue the same temporary agent, so each thread keeps its own Q&A history. Threads persist to disk and survive plugin and daemon reloads; threads can also attach to the main session and archive with it (plugin setting, on by default). Idle auto-archiving is optional and off by default.
@@ -24,7 +24,10 @@ The main agent never receives a message, and nothing is appended to its timeline
 
 - Reply lock: press Reply on an answer to aim follow-ups at that exact thread; the header chip shows the target and ✕ releases it.
 - Archive: retires the current thread's agent and removes its Q&A from the panel. Other threads are untouched.
-- New chats copy the session model, reasoning effort and provider options once. Select the model below the input to search models and adjust supported settings independently between turns.
+- Select the model below the input to open **Agent settings**. Wider panels also show controls in the toolbar. The available reasoning levels, switches, choices and permissions come from the selected provider.
+- A new side chat copies the main session’s model, reasoning effort and options once. Ask and Execute keep separate drafts. Ask still requests a text-only answer.
+- To use a different provider, select **Model** before the first question and search by provider or model. This clears the previous provider’s overrides. The **selected provider receives the question and recent main-session context** when you send.
+- An existing thread keeps its provider. You can adjust its model and settings between turns without affecting the main session. To change providers, choose an unused lane or archive the thread first. Archiving removes its Q&A from this panel.
 - Live strip above the input shows the running question's streaming answer.
 - The tab preserves the reply lock and ask/work mode. Each existing agent keeps its own settings.
 - Interface text follows the app language (English or Simplified Chinese) and updates live when the language changes. Answers use Paseo's native Markdown renderer by default, with an optional custom renderer in the plugin settings for `==highlight==` syntax and custom heading, bold, and highlight colors.

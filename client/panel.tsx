@@ -1,6 +1,6 @@
 import type { PluginAgentPanelProps } from "@getpaseo/plugin/client";
 import { useAgent, useRpc, useSettings, useTabState, useTranslation } from "@getpaseo/plugin/client";
-import { Markdown } from "@getpaseo/plugin/client/ui";
+import { Icon, Markdown } from "@getpaseo/plugin/client/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { z } from "zod";
@@ -47,9 +47,8 @@ export function BtwPanel({ theme, layout, params, navigation, tab }: PluginAgent
   const [askError, setAskError] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<Partial<Record<BtwMode, Draft>>>({});
   const [ready, setReady] = useState(false);
-  const [height, setHeight] = useState(600);
   const [saving, setSaving] = useState(false);
-  const [openThreads, setOpenThreads] = useState<Array<{ id: string; mode: BtwMode; model: string | null; firstQuestion: string }>>([]);
+  const [openThreads, setOpenThreads] = useState<Array<{ id: string; mode: BtwMode; provider?: string; model: string | null; firstQuestion: string }>>([]);
   const [now, setNow] = useState(() => Date.now());
   const scrollRef = useRef<ScrollView>(null);
 
@@ -58,6 +57,7 @@ export function BtwPanel({ theme, layout, params, navigation, tab }: PluginAgent
   const lane = openThreads.find(thread => replyTarget ? thread.id === replyTarget : thread.mode === askMode);
   const draft = drafts[askMode] ?? {};
 
+  const canSend = ready && !saving && input.trim().length > 0;
   const hasActive = questions.some((q) => q.status === "pending" || q.status === "running");
 
   const refresh = useCallback(async () => {
@@ -145,16 +145,8 @@ export function BtwPanel({ theme, layout, params, navigation, tab }: PluginAgent
         justifyContent: "space-between" as const,
         gap: 8,
       },
-      targetChip: {
-        flexShrink: 1,
-        minWidth: 0,
-        borderRadius: 7,
-        borderWidth: 1,
-        borderColor: theme.colors.border,
-        paddingHorizontal: 8,
-        paddingVertical: 4,
-      },
-      footer: { borderTopWidth: 1, borderColor: theme.colors.border, paddingHorizontal: pad, paddingTop: 8, paddingBottom: 10, gap: 6 },
+      targetChip: { flexShrink: 1, minWidth: 0, paddingHorizontal: 4, paddingVertical: 4 },
+      footer: { paddingHorizontal: pad, paddingTop: 6, paddingBottom: 10, gap: 5 },
       liveStrip: {
         borderWidth: 1,
         borderColor: theme.colors.border,
@@ -170,55 +162,44 @@ export function BtwPanel({ theme, layout, params, navigation, tab }: PluginAgent
       },
       liveAnswer: { color: theme.colors.foreground, fontSize: layout.compact ? 12 : 13 },
       liveStatus: { color: theme.colors.foregroundMuted, fontSize: layout.compact ? 11 : 12 },
-      modelRow: {
-        flexDirection: "row" as const,
-        flexWrap: "wrap" as const,
-        alignItems: "center" as const,
-        justifyContent: "space-between" as const,
-        gap: 8,
-      },
-      inputRow: { flexDirection: "row" as const, alignItems: "flex-end" as const, gap: 8 },
-      input: {
-        flex: 1,
-        minHeight: 38,
-        maxHeight: 110,
-        borderRadius: 8,
+      inputRow: {
+        borderRadius: 16,
         borderWidth: 1,
         borderColor: theme.colors.border,
         backgroundColor: theme.colors.surface1,
+        padding: 8,
+        gap: 6,
+      },
+      input: {
+        minHeight: 38,
+        maxHeight: 110,
         color: theme.colors.foreground,
-        paddingHorizontal: 10,
-        paddingVertical: 8,
+        paddingHorizontal: 5,
+        paddingVertical: 4,
+        textAlignVertical: "top" as const,
         fontSize: layout.compact ? 13 : 14,
       },
+      modelRow: { flexDirection: "row" as const, alignItems: "center" as const, gap: 6 },
       sendButton: {
         backgroundColor: theme.colors.accent,
-        borderRadius: 8,
-        paddingHorizontal: 14,
-        paddingVertical: 9,
+        borderRadius: 16,
+        width: 32,
+        height: 32,
+        alignItems: "center" as const,
+        justifyContent: "center" as const,
       },
-      sendButtonText: { color: theme.colors.accentForeground, fontSize: layout.compact ? 13 : 14, fontWeight: "700" as const },
-      clearButton: {
-        borderRadius: 7,
-        borderWidth: 1,
-        borderColor: theme.colors.border,
-        paddingHorizontal: 8,
-        paddingVertical: 4,
-        flexShrink: 0,
-      },
+      clearButton: { flexDirection: "row" as const, alignItems: "center" as const, gap: 4, padding: 4 },
       clearButtonText: { color: theme.colors.foregroundMuted, fontSize: layout.compact ? 11 : 12 },
       modeSwitch: {
         flexDirection: "row" as const,
-        borderRadius: 8,
-        borderWidth: 1,
-        borderColor: theme.colors.border,
-        overflow: "hidden" as const,
-        flexShrink: 0,
+        borderRadius: 9,
+        backgroundColor: theme.colors.surface0,
+        padding: 2,
       },
-      modeOption: { paddingHorizontal: 7, paddingVertical: 4 },
-      modeOptionActive: { backgroundColor: theme.colors.accent },
+      modeOption: { paddingHorizontal: 7, paddingVertical: 5, borderRadius: 7 },
+      modeOptionActive: { backgroundColor: theme.colors.surface2 },
       modeOptionText: { color: theme.colors.foregroundMuted, fontSize: layout.compact ? 11 : 12 },
-      modeOptionTextActive: { color: theme.colors.accentForeground, fontWeight: "700" as const },
+      modeOptionTextActive: { color: theme.colors.foreground, fontWeight: "600" as const },
     };
   }, [theme, layout.compact]);
 
@@ -233,8 +214,16 @@ export function BtwPanel({ theme, layout, params, navigation, tab }: PluginAgent
       const code = idx === -1 ? raw : raw.slice(0, idx);
       const detail = idx === -1 ? "" : raw.slice(idx + 2);
       switch (code) {
+        case "SIDECHAT_INVALID_PROVIDER":
+          return t("errors.invalidProvider");
+        case "SIDECHAT_NO_MODEL":
+          return t("panel.noModels");
         case "SIDECHAT_INVALID_OPTION":
           return t("errors.invalidOption");
+        case "SIDECHAT_INVALID_MODE":
+          return t("errors.invalidMode");
+        case "SIDECHAT_MODE_STALE":
+          return t("errors.modeStale");
         case "SIDECHAT_TOO_MANY_RUNNING":
           return t("errors.tooManyRunning");
         case "SIDECHAT_MAIN_GONE":
@@ -321,7 +310,7 @@ export function BtwPanel({ theme, layout, params, navigation, tab }: PluginAgent
   }
 
   return (
-    <View style={styles.screen} onLayout={event => setHeight(event.nativeEvent.layout.height)}>
+    <View style={styles.screen}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t("panel.openMainA11y", { title: agentTitle })}
@@ -376,7 +365,8 @@ export function BtwPanel({ theme, layout, params, navigation, tab }: PluginAgent
                   {question.model ?? "?"}
                   {question.elapsedMs != null ? ` · ${(question.elapsedMs / 1000).toFixed(1)}s` : ""}
                 </Text>
-                {question.status === "error" && question.error?.includes("workspace routing discovery failed") ? (
+                {question.status === "error" && (question.error?.includes("workspace routing discovery failed") ||
+                  question.error === "SIDECHAT_INVALID_MODE" || question.error === "SIDECHAT_MODE_STALE") ? (
                   <Pressable
                     accessibilityRole="button"
                     disabled={input.length > 0}
@@ -467,10 +457,11 @@ export function BtwPanel({ theme, layout, params, navigation, tab }: PluginAgent
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t("panel.clearA11y")}
-            style={styles.clearButton}
-            disabled={!replyTarget && !openThreads.some((thread) => thread.mode === askMode)}
+            style={[styles.clearButton, !lane && { opacity: 0.45 }]}
+            disabled={!lane}
             onPress={() => void clear()}
           >
+            <Icon name="Archive" size={13} color={theme.colors.foregroundMuted} />
             <Text style={styles.clearButtonText}>{t("panel.clear")}</Text>
           </Pressable>
         </View>
@@ -491,53 +482,51 @@ export function BtwPanel({ theme, layout, params, navigation, tab }: PluginAgent
               void submit();
             }}
           />
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t("panel.sendA11y")}
-            style={styles.sendButton}
-            disabled={!ready || saving || input.trim().length === 0}
-            onPress={() => void submit()}
-          >
-            <Text style={styles.sendButtonText}>{hasActive ? t("panel.steer") : t("panel.send")}</Text>
-          </Pressable>
-        </View>
-
-        <View style={{ marginTop: 6 }}>
           <View style={styles.modelRow}>
-          <View style={styles.modeSwitch}>
+            <View style={styles.modeSwitch}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t("panel.modeAskA11y")}
+                style={[styles.modeOption, (lane?.mode ?? askMode) === "advice" && styles.modeOptionActive]}
+                onPress={() => setTabState({ ...tabState, replyTarget: null, askMode: "advice" })}
+              >
+                <Text style={[styles.modeOptionText, (lane?.mode ?? askMode) === "advice" && styles.modeOptionTextActive]}>
+                  {t("panel.modeAsk")}
+                </Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t("panel.modeWorkA11y")}
+                style={[styles.modeOption, (lane?.mode ?? askMode) === "work" && styles.modeOptionActive]}
+                onPress={() => setTabState({ ...tabState, replyTarget: null, askMode: "work" })}
+              >
+                <Text style={[styles.modeOptionText, (lane?.mode ?? askMode) === "work" && styles.modeOptionTextActive]}>
+                  {t("panel.modeWork")}
+                </Text>
+              </Pressable>
+            </View>
+            {ready ? <ModelSettings
+              key={lane?.id ?? agentId + askMode}
+              theme={theme}
+              agentId={agentId}
+              lane={lane?.mode ?? askMode}
+              thread={lane}
+              draft={draft}
+              setDraft={next => setDrafts(prev => ({ ...prev, [askMode]: next }))}
+              saving={saving}
+              setSaving={setSaving}
+              busy={questions.some(q => q.mode === (lane?.mode ?? askMode) && (q.status === "pending" || q.status === "running"))}
+            /> : <View style={{ flex: 1 }} />}
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={t("panel.modeAskA11y")}
-              style={[styles.modeOption, askMode === "advice" && styles.modeOptionActive]}
-              onPress={() => setTabState({ ...tabState, replyTarget: null, askMode: "advice" })}
+              accessibilityLabel={t("panel.sendA11y")}
+              accessibilityHint={hasActive ? t("panel.steer") : undefined}
+              style={[styles.sendButton, !canSend && { backgroundColor: theme.colors.surface2 }]}
+              disabled={!canSend}
+              onPress={() => void submit()}
             >
-              <Text style={[styles.modeOptionText, askMode === "advice" && styles.modeOptionTextActive]}>
-                {t("panel.modeAsk")}
-              </Text>
+              <Icon name="ArrowUp" size={19} color={canSend ? theme.colors.accentForeground : theme.colors.foregroundMuted} />
             </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t("panel.modeWorkA11y")}
-              style={[styles.modeOption, askMode === "work" && styles.modeOptionActive]}
-              onPress={() => setTabState({ ...tabState, replyTarget: null, askMode: "work" })}
-            >
-              <Text style={[styles.modeOptionText, askMode === "work" && styles.modeOptionTextActive]}>
-                {t("panel.modeWork")}
-              </Text>
-            </Pressable>
-          </View>
-          {ready && <ModelSettings
-            key={lane?.id ?? agentId + askMode}
-            theme={theme}
-            maxHeight={Math.max(100, Math.min(280, height - 315))}
-            agentId={agentId}
-            thread={lane}
-            draft={draft}
-            setDraft={next => setDrafts(prev => ({ ...prev, [askMode]: next }))}
-            saving={saving}
-            setSaving={setSaving}
-            busy={questions.some(q => q.mode === askMode && (q.status === "pending" || q.status === "running"))}
-          />}
           </View>
         </View>
 
